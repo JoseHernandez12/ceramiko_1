@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceramikos | Luxury Surfaces & Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Oswald:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* INTEGRACIÓN DE script.txt */
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #E0C08D;
+            --gold-dark: #8E6F3E;
+            --cream: #F9F7F2;
+            --onyx: #121212;
+            --deep-black: #080808;
+            --slate: #2A2A2A;
+            --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background-color: white;
+            color: var(--onyx);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-bebas { font-family: 'Bebas Neue', sans-serif; }
+
+        /* NAVEGACIÓN */
+        .nav-item {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            transition: var(--transition);
+            position: relative;
+            padding: 0.5rem 1rem;
+        }
+        .nav-item:hover { color: var(--gold); }
+
+        /* BOTONES */
+        .btn-luxury {
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            background: transparent;
+            font-weight: 700;
+        }
+        .btn-luxury:hover {
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* GALERÍA E INTERACCIÓN */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .gallery-item img {
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        /* LIGHTBOX - CORREGIDO */
+        #lightbox {
+            display: none; /* Se activa vía JS */
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: zoom-out;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        #lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+        #lightbox-img {
+            max-height: 80vh;
+            max-width: 90vw;
+            object-fit: contain;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+        }
+        #lightbox.active #lightbox-img {
+            transform: scale(1);
+        }
+
+        /* CURSOR */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, background 0.3s ease;
+        }
+        .cursor-active { 
+            transform: translate(-50%, -50%) scale(2.5); 
+            background: rgba(212, 175, 55, 0.15); 
+        }
+
+        /* SUBMENU */
+        .submenu {
+            display: none;
+            position: absolute;
+            background-color: #000;
+            min-width: 180px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.5);
+            border-top: 2px solid var(--gold);
+            padding: 1rem;
+            top: 100%;
+            left: 0;
+        }
+        .nav-item-container:hover .submenu {
+            display: block;
+        }
+
+        .submenu {
+  display: none;
+  position: absolute;
+  background-color: #ffffff;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+  list-style: none;
+  padding: 12px 16px;
+  z-index: 1;
+}
+
+/* Mostrar el submenú al pasar el mouse */
+.nav-item-container:hover .submenu {
+  display: block;
+}
+
+/* Estilo de los enlaces del submenú */
+.submenu li a {
+  color: black;
+  text-decoration: none;
+  display: block;
+  padding: 8px 0;
+}
+
+.submenu li a:hover {
+  color: #007bff;
+}
+.nav-item-container {
+  position: relative;
+  display: inline-block;
+}
+    </style>
+</head>
+<body class="bg-white">
+
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- NAVBAR -->
+    <nav id="navbar" class="flex justify-between items-center px-8 py-6 bg-black w-full fixed top-0 z-50 transition-all duration-500">
+          <div class="flex items-center">
+        <div class="logo-container">
+            <img src="img/avatar_negativo (1).jpg" alt="Logo Ceramikos" class="h-10 w-auto object-contain brightness-110">
+        </div>
+        <h1 class="font-cinzel text-xl tracking-tighter font-bold text-white">CERA<span class="text-[var(--gold)]">MIKOS</span></h1>
+    </div>
+
+    <button id="menu-btn" class="lg:hidden text-white focus:outline-none">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+        </svg>
+    </button>
+
+    <div id="menu-links" class="hidden absolute top-full left-0 w-full bg-black lg:static lg:bg-transparent lg:flex lg:w-auto space-x-2">
+        <div class="flex flex-col lg:flex-row items-center w-full lg:w-auto">
+            <a href="#inicio" class="nav-item w-full text-center lg:w-auto">Inicio</a>
+            <a href="#nosotros" class="nav-item w-full text-center lg:w-auto">Nosotros</a>
+            <a href="#promociones" class="nav-item w-full text-center lg:w-auto">Promociones</a>
+            <a href="#servicios" class="nav-item w-full text-center lg:w-auto">Servicios</a>
+            
+            <ul class="nav-list w-full text-center lg:w-auto">
+                <li class="nav-item-container">
+                    <a href="#productos" class="nav-item">Productos</a>
+                    <ul class="submenu">
+                        <li><a href="feature.html">Ceramicas</a></li>
+                        <li><a href="feature.html">Wallpanel</a></li>
+                        <li><a href="feature.html">Maderas</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <a href="#faq" class="nav-item w-full text-center lg:w-auto">FAQ</a>
+            <a href="#contacto" class="nav-item w-full text-center lg:w-auto">Contacto</a>
+        </div>
+    </div>
+
+    <div class="hidden lg:block">
+        <button class="btn-luxury px-6 py-2 text-[0.6rem]">WHATSAPP</button>
+    </div>
+    </nav>
+    <!-- SECCIÓN GALERÍA -->
+    <section id="galeria" class="bg-stone-50 py-32 mt-20">
+        <div class="container mx-auto px-6">
+            <div class="max-w-3xl mx-auto text-center mb-20">
+                <h3 class="text-[var(--gold)] text-[10px] tracking-[0.6em] uppercase mb-6 font-bold">Curaduría Exclusiva</h3>
+                <h2 class="font-cinzel text-5xl text-stone-900 uppercase tracking-tight leading-tight">Ceramicas</h2>
+                <div class="w-20 h-px bg-[var(--gold)] mx-auto mt-8"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Producto 1 -->
+                <div class="gallery-item group" onclick="openLightbox('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1200', 'Mármol Statuario Elite')">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=600" alt="Mármol" class="w-full h-[500px] object-cover">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-10 text-white">
+                        <span class="text-[var(--gold)] text-[9px] tracking-[0.4em] uppercase mb-2 font-bold">Colección Italia</span>
+                        <h4 class="font-cinzel text-2xl mb-4 uppercase">Statuario Elite</h4>
+                        <div class="w-8 h-px bg-white/30 mb-4"></div>
+                        <span class="text-[9px] tracking-[0.2em] uppercase opacity-60">Explorar Texturas</span>
+                    </div>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="gallery-item group" onclick="openLightbox('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=1200', 'Roble Ahumado Francés')">
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=600" alt="Madera" class="w-full h-[500px] object-cover">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-10 text-white">
+                        <span class="text-[var(--gold)] text-[9px] tracking-[0.4em] uppercase mb-2 font-bold">Colección Francia</span>
+                        <h4 class="font-cinzel text-2xl mb-4 uppercase">Roble Ahumado</h4>
+                        <div class="w-8 h-px bg-white/30 mb-4"></div>
+                        <span class="text-[9px] tracking-[0.2em] uppercase opacity-60">Explorar Texturas</span>
+                    </div>
+                </div>
+
+                <!-- Producto 3 -->
+                <div class="gallery-item group" onclick="openLightbox('https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&q=80&w=1200', 'Graphite Geometry 3D')">
+                    <img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&q=80&w=600" alt="Wallpanel" class="w-full h-[500px] object-cover">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-10 text-white">
+                        <span class="text-[var(--gold)] text-[9px] tracking-[0.4em] uppercase mb-2 font-bold">Vanguardia</span>
+                        <h4 class="font-cinzel text-2xl mb-4 uppercase">Graphite Geometry</h4>
+                        <div class="w-8 h-px bg-white/30 mb-4"></div>
+                        <span class="text-[9px] tracking-[0.2em] uppercase opacity-60">Explorar Texturas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL LIGHTBOX -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <button class="absolute top-10 right-10 text-white text-4xl hover:text-[var(--gold)] transition-colors font-light">&times;</button>
+        <div class="max-w-5xl w-full flex flex-col items-center px-6" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="Vista Previa">
+            <h4 id="lightbox-caption" class="text-white font-cinzel text-3xl mt-10 tracking-widest uppercase text-center"></h4>
+            <div class="w-12 h-px bg-[var(--gold)] mt-4"></div>
+            <p class="text-[var(--gold)] text-[10px] tracking-[0.4em] mt-4 uppercase font-semibold">Ceramikos Excellence</p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="relative bg-stone-950 pt-24 pb-12">
+        <div class="absolute top-0 left-0 w-full h-[2px] bg-[var(--gold)] shadow-[0_0_15px_rgba(212,175,55,0.5)]"></div>
+        <div class="container mx-auto px-6 text-center">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20 text-left">
+                <div class="space-y-6">
+                    <h3 class="font-cinzel text-2xl text-white tracking-[0.2em] uppercase">Ceramikos</h3>
+                    <p class="text-stone-500 text-xs leading-loose max-w-xs uppercase tracking-tighter">
+                        Elevando el estándar de la arquitectura moderna a través de la curaduría de materiales de élite.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-[var(--gold)] text-[0.65rem] tracking-[0.3em] uppercase mb-6 font-bold">Explorar</h4>
+                        <ul class="space-y-4">
+                            <li><a href="#" class="text-stone-400 text-[0.7rem] uppercase tracking-widest hover:text-white transition-all">Proyectos</a></li>
+                            <li><a href="#" class="text-stone-400 text-[0.7rem] uppercase tracking-widest hover:text-white transition-all">El Legado</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-[var(--gold)] text-[0.65rem] tracking-[0.3em] uppercase mb-6 font-bold">Soporte</h4>
+                        <ul class="space-y-4">
+                            <li><a href="#" class="text-stone-400 text-[0.7rem] uppercase tracking-widest hover:text-white transition-all">Muestrarios</a></li>
+                            <li><a href="#" class="text-stone-400 text-[0.7rem] uppercase tracking-widest hover:text-white transition-all">Privacidad</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <h4 class="text-[var(--gold)] text-[0.65rem] tracking-[0.3em] uppercase mb-6 font-bold text-right">Inspiración</h4>
+                    <form class="relative max-w-sm ml-auto">
+                        <input type="email" placeholder="SU EMAIL" class="w-full bg-transparent border-b border-white/20 py-3 text-[0.65rem] text-white focus:outline-none focus:border-[var(--gold)] transition-all tracking-widest uppercase">
+                        <button class="absolute right-0 bottom-3 text-[var(--gold)] hover:text-white transition-all tracking-widest text-[0.65rem] uppercase font-bold">Unirse</button>
+                    </form>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-[0.55rem] text-stone-700 tracking-[0.5em] uppercase">
+                    © 2026 Ceramikos Excellence · Arquitectura en Piedra
+                </p>
+                <div class="flex items-center gap-4">
+                    <a href="#" class="text-stone-600 hover:text-[var(--gold)] transition-colors"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-stone-600 hover:text-[var(--gold)] transition-colors"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Lógica del Cursor Personalizado
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        const btn = document.getElementById('menu-btn');
+const menu = document.getElementById('menu-links');
+
+btn.addEventListener('click', () => {
+    menu.classList.toggle('hidden');
+    menu.classList.toggle('flex');
+});
+
+        // Efecto hover para el cursor
+        const interactables = document.querySelectorAll('a, button, .gallery-item');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('cursor-active'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-active'));
+        });
+
+        // LÓGICA DEL LIGHTBOX
+        function openLightbox(src, title) {
+            const lb = document.getElementById('lightbox');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbCap = document.getElementById('lightbox-caption');
+            
+            if (lb && lbImg && lbCap) {
+                lbImg.src = src;
+                lbCap.innerText = title;
+                lb.style.display = 'flex';
+                // Pequeño delay para la transición de opacidad
+                setTimeout(() => {
+                    lb.classList.add('active');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            if (lb) {
+                lb.classList.remove('active');
+                setTimeout(() => {
+                    lb.style.display = 'none';
+                }, 400); // Mismo tiempo que la transición CSS
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Eventos de teclado y scroll
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-4', 'bg-black/95', 'backdrop-blur-md');
+                nav.classList.remove('py-6');
+            } else {
+                nav.classList.remove('py-4', 'bg-black/95', 'backdrop-blur-md');
+                nav.classList.add('py-6');
+            }
+        });
+
+        // Exponer funciones globalmente
+        window.openLightbox = openLightbox;
+        window.closeLightbox = closeLightbox;
+    </script>
+</body>
+</html>
